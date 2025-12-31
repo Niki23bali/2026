@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome 2026</title>
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+
+body{
+    background:linear-gradient(135deg,#000,#8b0000);
+    color:#fff;
+    height:100vh;
+    overflow:hidden;
+}
+
+canvas{
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    z-index:-1;
+    pointer-events:none;
+}
+
+.wrapper{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:100vh;
+    padding:10px;
+    gap:20px;
+}
+
+.left{
+    width:40%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* ⭐ 3D Ronaldo + Floating */
+.left img{
+    max-height:80vh;
+    filter:drop-shadow(0 0 25px red);
+    animation:floatImg 3s ease-in-out infinite;
+    transform:rotate(-4deg);
+}
+
+@keyframes floatImg{
+ 0%{transform:translateY(0) rotate(-4deg);}
+ 50%{transform:translateY(-12px) rotate(-4deg);}
+ 100%{transform:translateY(0) rotate(-4deg);}
+}
+
+/* ⭐ Card ko thoda Ronaldo ke haath ke paas shift kiya */
+.right{
+    width:60%;
+    display:flex;
+    justify-content:center;
+}
+
+.card{
+    background:rgba(0,0,0,.65);
+    padding:22px;
+    border-radius:18px;
+    box-shadow:0 0 25px red;
+    max-width:330px;
+    text-align:center;
+    position:relative;
+    left:0;
+    top:0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    animation: floatCard 0.5s infinite alternate;
+}
+
+@keyframes floatCard {
+ 0% { transform: translateY(0px); }
+ 100% { transform: translateY(-10px); }
+}
+
+.hidden{display:none;}
+
+button{
+    margin:10px;
+    padding:10px 20px;
+    border:none;
+    border-radius:25px;
+    font-size:15px;
+    cursor:pointer;
+}
+.yes{background:red;color:white;}
+.no{background:black;color:red;border:1px solid red;}
+
+input{
+    width:90%;
+    padding:10px;
+    border-radius:10px;
+    border:none;
+    margin-top:10px;
+}
+
+h1,h2{color:red;}
+
+@media(max-width:768px){
+    .wrapper{flex-direction:column;}
+    .left img{height:220px;}
+    .right{width:100%;justify-content:center;}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="wrapper">
+<div class="right">
+
+<!-- PAGE 1 -->
+<div class="card" id="page1">
+    <h3>Hey 👋</h3>
+    <p>Do you want to see something?</p>
+    <button class="yes" onclick="showYes()">Yes ✨</button>
+    <button class="no" onclick="showNo()">No 😏</button>
+    <p id="roast" style="color:red;"></p>
+</div>
+
+<!-- PAGE 2 -->
+<div class="card hidden" id="page2">
+    <h3>One small thing 🌟</h3>
+    <p>Any message you'd like to add?</p>
+    <input type="text" id="msg" placeholder="Type here…">
+    <br><br>
+    <button class="yes" onclick="sendMail()">Submit ➜</button>
+</div>
+
+<!-- PAGE 3 -->
+<div class="card hidden" id="page3">
+    <h2 id="typingTitle"></h2>
+    <p id="typingText"></p>
+</div>
+
+</div>
+</div>
+
+<script>
+// EMAIL INIT
+emailjs.init("9Ti6_wmESNC55NgvZ");
+
+function showYes(){
+    page1.classList.add("hidden");
+    page2.classList.remove("hidden");
+}
+
+function showNo(){
+    roast.innerText="Attitude 😏 par andar se curiosity toh hogi hi 😉";
+}
+
+function sendMail(){
+    let message=document.getElementById("msg").value;
+
+    emailjs.send("service_jqngr48","template_38mmiti",{
+        user_message: message,
+        to_email: "nikitabali023@gmail.com"
+    }).then(()=>{
+        page2.classList.add("hidden");
+        page3.classList.remove("hidden");
+        startFireworks();
+        startTyping();
+    });
+}
+
+// TYPE TEXT
+const titleText="🎉 Welcome 2026 🎉";
+const mainText=`Happy New Year to you and your family ❤️
+May 2026 bring health, peace,
+happiness and success.
+A new year means forgiving
+past mistakes, learning from them,
+and trying to improve every day.
+✨ Happy New Year 2026 ✨`;
+
+let tIndex=0,mIndex=0;
+
+function startTyping(){
+    if(tIndex<titleText.length){
+        typingTitle.innerHTML+=titleText.charAt(tIndex);
+        tIndex++;
+        setTimeout(startTyping,100);
+    }else if(mIndex<mainText.length){
+        typingText.innerHTML+=mainText.charAt(mIndex)==="\n"?"<br>":mainText.charAt(mIndex);
+        mIndex++;
+        setTimeout(startTyping,50);
+    }
+}
+
+// FIREWORKS
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+
+function createFirework(){
+    let x=Math.random()*canvas.width;
+    let y=Math.random()*canvas.height/2;
+    for(let i=0;i<60;i++){
+        particles.push({x,y,vx:(Math.random()-0.5)*6,vy:(Math.random()-0.5)*6,life:1});
+    }
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach((p,i)=>{
+        p.x+=p.vx;
+        p.y+=p.vy;
+        p.life-=0.02;
+        ctx.fillStyle=`rgba(255,0,0,${p.life})`;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,2,0,Math.PI*2);
+        ctx.fill();
+        if(p.life<=0)particles.splice(i,1);
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+function startFireworks(){
+    setInterval(createFirework,700);
+}
+</script>
+
+</body>
+</html>
